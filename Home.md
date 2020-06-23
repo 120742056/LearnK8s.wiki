@@ -1,4 +1,4 @@
-###修改yum源为阿里源
+### 修改yum源为阿里源
 ```
 # 下载wget工具
 yum install -y wget
