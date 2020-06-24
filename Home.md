@@ -1,3 +1,7 @@
+### 配置：
+* 106.55.93.23 Master 2核4g VM_16_13_centos
+* 42.194.178.30 Work 2核4g VM_16_5_centos
+* 134.175.47.203 Test 1核2g 
 ### 修改yum源为阿里源
 ```
 # 下载wget工具
@@ -17,4 +21,95 @@ yum clean all
 yum makecache 
 # 升级Linux系统
 yum -y update 
+```
+### 安装Docker
+#### 使用官方安装脚本，安装命令如下：
+```
+curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+```
+#### 也可以使用国内 daocloud 一键安装命令：
+```
+curl -sSL https://get.daocloud.io/docker | sh
+```
+### 安装K8s
+#### 修改镜像源为阿里源
+```
+cat <<EOF > /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=http://mirrors.aliyun.com/kubernetes/yum/repos/kubernetes-el7-x86_64
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=http://mirrors.aliyun.com/kubernetes/yum/doc/yum-key.gpg http://mirrors.aliyun.com/kubernetes/yum/doc/rpm-package-key.gpg
+exclude=kube*
+EOF
+
+```
+#### 下载并启动
+```
+yum install -y kubelet kubeadm kubectl --disableexcludes=kubernetes
+```
+```
+systemctl enable kubelet && systemctl start kubelet
+```
+#### 修改网络配置
+```
+cat <<EOF >  /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-ip6tables = 1
+net.bridge.bridge-nf-call-iptables = 1
+EOF
+sysctl --system
+```
+### 修改host配置
+```
+vi /etc/hostname //修改为k8s-master或k8s-worker
+```
+```
+vi /etc/hosts //将本机ip指向hostname，并添加k8s-maser指向和k8s-worker指向（xxx.xxx.xxx.xxx k8s-master xxx.xxx.xxx.xxx k8s-worker）
+```
+```
+[root@k8s-worker ~]# ping k8s-master //ping通，配置成功
+[root@k8s-master ~]# ping k8s-worker
+```
+#### 例：
+```
+127.0.0.1 k8s-master k8s-master
+127.0.0.1 localhost.localdomain localhost
+127.0.0.1 localhost4.localdomain4 localhost4
+106.55.93.23 k8s-master
+42.194.178.30 k8s-worker
+
+::1 k8s-master k8s-master
+::1 localhost.localdomain localhost
+::1 localhost6.localdomain6 localhost6
+```
+### 初始化Master
+#### 生成初始化文件
+```
+kubeadm config print init-defaults > kubeadm-init.yaml
+```
+#### 修改
+```
+vi kubeadm-init.yaml 
+```
+* ###### 将advertiseAddress: 1.2.3.4修改为本机地址
+* ###### 将imageRepository: k8s.gcr.io修改为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+### 可能出现的错误：
+* ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+```
+systemctl start docker
+```
+### 重新初始化k8s
+#### 删除文件
+```
+rm -rf /etc/kubernetes/*
+
+rm -rf ~/.kube/*
+
+rm -rf /var/lib/etcd/*
+```
+#### 重置节点
+```
+kubeadm reset
 ```
