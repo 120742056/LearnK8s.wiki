@@ -2,6 +2,7 @@
 * 106.55.93.23 Master 2核4g VM_16_13_centos
 * 42.194.178.30 Work 2核4g VM_16_5_centos
 * 134.175.47.203 Test 1核2g 
+### [k8s自动部署](https://github.com/easzlab/kubeasz/blob/master/docs/setup/quickStart.md)
 ### 修改yum源为阿里源
 ```
 # 下载wget工具
