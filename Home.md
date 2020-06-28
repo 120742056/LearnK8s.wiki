@@ -1,9 +1,30 @@
+
 ### 配置：
 * 106.55.93.23 Master 2核4g VM_16_13_centos
 * 42.194.178.30 Work 2核4g VM_16_5_centos
 * 134.175.47.203 Test 1核2g 
-### [k8s自动部署](https://github.com/easzlab/kubeasz/blob/master/docs/setup/quickStart.md)
-### 修改yum源为阿里源
+## 前期准备
+1. ###### 修改host配置（master节点和worker节点执行本部分操作）
+```
+hostnamectl set-hostname master #worker节点改为worker
+cat >> /etc/hosts << EOF
+172.16.16.5 master
+172.16.16.13 worker
+EOF
+```
+
+```
+# 例：
+127.0.0.1 localhost.localdomain localhost
+127.0.0.1 localhost4.localdomain4 localhost4
+
+::1 localhost.localdomain localhost
+::1 localhost6.localdomain6 localhost6
+
+172.16.16.5 master
+172.16.16.13 worker
+```
+2. ###### 修改yum源为阿里源（master节点和worker节点执行本部分操作）
 ```
 # 下载wget工具
 yum install -y wget
@@ -24,16 +45,69 @@ yum makecache
 yum -y update 
 
 ```
-### 安装Docker
-#### 使用官方安装脚本，安装命令如下：
+3. ###### 禁用swap（master节点和worker节点执行本部分操作）
 ```
-curl -fsSL https://get.docker.com | bash -s docker --mirror Aliyun
+swapoff -a
+sed -i.bak '/swap/s/^/#/' /etc/fstab
 ```
-#### 也可以使用国内 daocloud 一键安装命令：
+4. ###### 内核参数修改（master节点和worker节点执行本部分操作）
 ```
-curl -sSL https://get.daocloud.io/docker | sh
+# 新增br_netfilter模块，本文k8s网络使用flannel，该网络需要设置内核参数bridge-nf-call-iptables=1，修改这个参数需要系统有br_netfilter模块。
+cat > /etc/rc.sysinit << EOF
+#!/bin/bash
+for file in /etc/sysconfig/modules/*.modules ; do
+[ -x $file ] && $file
+done
+EOF
+
+cat > /etc/sysconfig/modules/br_netfilter.modules << EOF
+modprobe br_netfilter
+EOF
+
+chmod 755 /etc/sysconfig/modules/br_netfilter.modules
+
+# 查看br_netfilter状态
+modprobe br_netfilter
+lsmod |grep br_netfilter
+
 ```
-#### 手动安装
+```
+cat <<EOF >  /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-ip6tables = 1
+net.bridge.bridge-nf-call-iptables = 1
+EOF
+
+sysctl -p /etc/sysctl.d/k8s.conf
+```
+
+5. ###### 修改k8s镜像源（master节点和worker节点执行本部分操作）
+```
+cat <<EOF > /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://mirrors.aliyun.com/kubernetes/yum/repos/kubernetes-el7-x86_64/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://mirrors.aliyun.com/kubernetes/yum/doc/yum-key.gpg https://mirrors.aliyun.com/kubernetes/yum/doc/rpm-package-key.gpg
+EOF
+```
+```
+#更新缓存
+yum clean all && yum -y makecache
+```
+6. ###### 免密登录（master节点节点执行本部分操作）
+```
+# master机器
+ssh-keygen -t rsa
+ssh-copy-id -i /root/.ssh/id_rsa.pub root@172.16.16.13 
+```
+```
+# 测试
+ssh worker
+```
+## 各组件安装
+### 安装Docker （master节点和worker节点执行本部分操作）
 ```
 yum remove docker \
                   docker-client \
@@ -45,75 +119,130 @@ yum remove docker \
                   docker-engine
 yum install -y yum-utils device-mapper-persistent-data lvm2
 yum-config-manager --add-repo http://mirrors.aliyun.com/docker-ce/linux/centos/docker-ce.repo
-```
-### 安装K8s
-#### 修改镜像源为阿里源
-```
-cat <<EOF > /etc/yum.repos.d/kubernetes.repo
-[kubernetes]
-name=Kubernetes
-baseurl=http://mirrors.aliyun.com/kubernetes/yum/repos/kubernetes-el7-x86_64
-enabled=1
-gpgcheck=1
-repo_gpgcheck=1
-gpgkey=http://mirrors.aliyun.com/kubernetes/yum/doc/yum-key.gpg http://mirrors.aliyun.com/kubernetes/yum/doc/rpm-package-key.gpg
-exclude=kube*
+yum install docker-ce-18.09.9 docker-ce-cli-18.09.9 containerd.io -y
+yum -y install bash-completion
+source /etc/profile.d/bash_completion.sh
+tee /etc/docker/daemon.json <<-'EOF'
+{
+  "exec-opts": ["native.cgroupdriver=systemd"]
+}
 EOF
-
-```
-#### 下载并启动
-```
-yum install -y kubelet kubeadm kubectl --disableexcludes=kubernetes
+systemctl daemon-reload
+systemctl enable docker
+systemctl start docker
 ```
 ```
+# 验证docker成功安装
+docker --version
+docker run hello-world
+```
+### 部署K8s 
+1. ###### 安装k8s（master节点和worker节点执行本部分操作）
+```
+# 查看可下载版本
+yum list kubelet --showduplicates | sort -r
+```
+```
+# kubelet 运行在集群所有节点上，用于启动Pod和容器等对象的工具
+# kubeadm 用于初始化集群，启动集群的命令工具
+# kubectl 用于和集群通信的命令行，通过kubectl可以部署和管理应用，查看各种资源，创建、删除和更新各种组件
+yum install -y kubelet-1.16.4 kubeadm-1.16.4 kubectl-1.16.4
+# 启动kubelet并设置开机启动
 systemctl enable kubelet && systemctl start kubelet
+# kubectl命令补全
+echo "source <(kubectl completion bash)" >> ~/.bash_profile
+source .bash_profile 
 ```
-#### 修改网络配置
 ```
-cat <<EOF >  /etc/sysctl.d/k8s.conf
-net.bridge.bridge-nf-call-ip6tables = 1
-net.bridge.bridge-nf-call-iptables = 1
+# 编写脚本下载镜像
+tee image.sh <<-'EOF'
+#!/bin/bash
+url=registry.cn-hangzhou.aliyuncs.com/loong576
+version=v1.16.4
+images=(`kubeadm config images list --kubernetes-version=$version|awk -F '/' '{print $2}'`)
+for imagename in ${images[@]} ; do
+  docker pull $url/$imagename
+  docker tag $url/$imagename k8s.gcr.io/$imagename
+  docker rmi -f $url/$imagename
+done
 EOF
-sysctl --system
-```
-### 修改host配置
-```
-vi /etc/hostname //修改为k8s-master或k8s-worker
+chmod +x image.sh
+./image.sh
 ```
 ```
-vi /etc/hosts //将本机ip指向hostname，并添加k8s-maser指向和k8s-worker指向（xxx.xxx.xxx.xxx k8s-master xxx.xxx.xxx.xxx k8s-worker）
+# 查看镜像
+docker images
+# 正常情况如下：
+hello-world                          latest              bf756fb1ae65        5 months ago        13.3kB
+k8s.gcr.io/kube-apiserver            v1.16.4             3722a80984a0        6 months ago        217MB
+k8s.gcr.io/kube-controller-manager   v1.16.4             fb4cca6b4e4c        6 months ago        163MB
+k8s.gcr.io/kube-scheduler            v1.16.4             2984964036c8        6 months ago        87.3MB
+k8s.gcr.io/kube-proxy                v1.16.4             091df896d78f        6 months ago        86.1MB
+k8s.gcr.io/etcd                      3.3.15-0            b2756210eeab        9 months ago        247MB
+k8s.gcr.io/coredns                   1.6.2               bf261d157914        10 months ago       44.1MB
+k8s.gcr.io/pause                     3.1                 da86e6ba6ca1        2 years ago         742kB
 ```
-```
-[root@k8s-worker ~]# ping k8s-master //ping通，配置成功
-[root@k8s-master ~]# ping k8s-worker
-```
-#### 例：
-```
-127.0.0.1 localhost.localdomain localhost
-127.0.0.1 localhost4.localdomain4 localhost4
 
-::1 localhost.localdomain localhost
-::1 localhost6.localdomain6 localhost6
 
-172.16.16.5 master
-172.16.16.13 worker
+2. ###### 初始化master节点（master节点执行本部分操作）
 ```
-### 初始化Master
-#### 生成初始化文件
-```
+# 生成初始化文件
 kubeadm config print init-defaults > kubeadm-init.yaml
 ```
-#### 修改
+
 ```
+# 修改kubeadm-init.yaml 
+# 将advertiseAddress: 1.2.3.4修改为本机地址
+# 将imageRepository: k8s.gcr.io修改为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
 vi kubeadm-init.yaml 
 ```
-* ###### 将advertiseAddress: 1.2.3.4修改为本机地址
-* ###### 将imageRepository: k8s.gcr.io修改为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
-#### 初始化
 ```
-kubeadm init --config=kubeadm-config.yaml
+# 例：
+apiVersion: kubeadm.k8s.io/v1beta2
+bootstrapTokens:
+- groups:
+  - system:bootstrappers:kubeadm:default-node-token
+  token: abcdef.0123456789abcdef
+  ttl: 24h0m0s
+  usages:
+  - signing
+  - authentication
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: 172.16.16.5
+  bindPort: 6443
+nodeRegistration:
+  criSocket: /var/run/dockershim.sock
+  name: master
+  taints:
+  - effect: NoSchedule
+    key: node-role.kubernetes.io/master
+---
+apiServer:
+  timeoutForControlPlane: 4m0s
+apiVersion: kubeadm.k8s.io/v1beta2
+certificatesDir: /etc/kubernetes/pki
+clusterName: kubernetes
+controllerManager: {}
+dns:
+  type: CoreDNS
+etcd:
+  local:
+    dataDir: /var/lib/etcd
+imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+kind: ClusterConfiguration
+kubernetesVersion: v1.16.0
+networking:
+  dnsDomain: cluster.local
+  serviceSubnet: 10.96.0.0/12
+scheduler: {}
 ```
 ```
+# 初始化
+kubeadm init --config=kubeadm-init.yaml
+```
+```
+# 初始成功返回结果：
 Your Kubernetes control-plane has initialized successfully!
 
 To start using your cluster, you need to run the following as a regular user:
@@ -131,18 +260,17 @@ Then you can join any number of worker nodes by running the following on each as
 kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
     --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
 ```
-### work节点加入集群
+3. ###### work节点加入集群
 ```
 #使用初始化生成的命令
 kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
     --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
 ```
 ```
-#查看已有节点
+# master节点查看已有节点
 kubectl get nodes
 ```
-![test](https://i.loli.net/2020/06/28/MF8wqoSRj3QGTAZ.jpg)
-
+![3.JPG](https://i.loli.net/2020/06/28/r35qSKVlvjDHUiY.jpg)
 ### 可能出现的错误：
 * ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
 ```
