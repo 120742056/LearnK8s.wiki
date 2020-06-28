@@ -1,4 +1,4 @@
-
+![](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
 ### 配置：
 * 106.55.93.23 Master 2核4g VM_16_13_centos
 * 42.194.178.30 Work 2核4g VM_16_5_centos
@@ -192,8 +192,10 @@ kubeadm config print init-defaults > kubeadm-init.yaml
 
 ```
 # 修改kubeadm-init.yaml 
-# 将advertiseAddress: 1.2.3.4修改为本机地址
-# 将imageRepository: k8s.gcr.io修改为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+# 修改advertiseAddress: 为本机地址
+# 修改imageRepository: 为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+# 修改serviceSubnet: 为10.245.0.0/16
+# 添加podSubnet: 10.244.0.0/16
 vi kubeadm-init.yaml 
 ```
 ```
@@ -234,7 +236,50 @@ kind: ClusterConfiguration
 kubernetesVersion: v1.16.0
 networking:
   dnsDomain: cluster.local
-  serviceSubnet: 10.96.0.0/12
+  serviceSubnet: 10.245.0.0/16
+  podSubnet: 10.244.0.0/16
+scheduler: {}
+[root@master ~]# ls
+hello-world-pod.yaml  image.sh  kubeadm-init.yaml
+[root@master ~]# cat kubeadm-init.yaml 
+apiVersion: kubeadm.k8s.io/v1beta2
+bootstrapTokens:
+- groups:
+  - system:bootstrappers:kubeadm:default-node-token
+  token: abcdef.0123456789abcdef
+  ttl: 24h0m0s
+  usages:
+  - signing
+  - authentication
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: 172.16.16.5
+  bindPort: 6443
+nodeRegistration:
+  criSocket: /var/run/dockershim.sock
+  name: master
+  taints:
+  - effect: NoSchedule
+    key: node-role.kubernetes.io/master
+---
+apiServer:
+  timeoutForControlPlane: 4m0s
+apiVersion: kubeadm.k8s.io/v1beta2
+certificatesDir: /etc/kubernetes/pki
+clusterName: kubernetes
+controllerManager: {}
+dns:
+  type: CoreDNS
+etcd:
+  local:
+    dataDir: /var/lib/etcd
+imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+kind: ClusterConfiguration
+kubernetesVersion: v1.16.0
+networking:
+  dnsDomain: cluster.local
+  serviceSubnet: 10.245.0.0/16
+  podSubnet: 10.244.0.0/16
 scheduler: {}
 ```
 ```
@@ -260,6 +305,22 @@ Then you can join any number of worker nodes by running the following on each as
 kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
     --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
 ```
+```
+#加载环境变量
+echo "export KUBECONFIG=/etc/kubernetes/admin.conf" >> ~/.bash_profile
+source .bash_profile
+```
+```
+# 安装flannel网络，如果出现connect:refused，手动翻墙下载，重新apply
+kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/2140ac876ef134e0ed5af15c65e414cf26827915/Documentation/kube-flannel.yml
+```
+```
+# 查看各部分是否正常
+kubectl get pod -A     
+# 正常示例如下
+```
+
+![4.JPG](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
 3. ###### work节点加入集群
 ```
 #使用初始化生成的命令
@@ -269,7 +330,9 @@ kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
 ```
 # master节点查看已有节点
 kubectl get nodes
+# 正常情况如下
 ```
+
 ![3.JPG](https://i.loli.net/2020/06/28/r35qSKVlvjDHUiY.jpg)
 ### 可能出现的错误：
 * ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
