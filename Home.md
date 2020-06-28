@@ -89,15 +89,14 @@ vi /etc/hosts //将本机ip指向hostname，并添加k8s-maser指向和k8s-worke
 ```
 #### 例：
 ```
-127.0.0.1 k8s-master k8s-master
 127.0.0.1 localhost.localdomain localhost
 127.0.0.1 localhost4.localdomain4 localhost4
-106.55.93.23 k8s-master
-42.194.178.30 k8s-worker
 
-::1 k8s-master k8s-master
 ::1 localhost.localdomain localhost
 ::1 localhost6.localdomain6 localhost6
+
+172.16.16.5 master
+172.16.16.13 worker
 ```
 ### 初始化Master
 #### 生成初始化文件
@@ -110,6 +109,40 @@ vi kubeadm-init.yaml
 ```
 * ###### 将advertiseAddress: 1.2.3.4修改为本机地址
 * ###### 将imageRepository: k8s.gcr.io修改为imageRepository: registry.cn-hangzhou.aliyuncs.com/google_containers
+#### 初始化
+```
+kubeadm init --config=kubeadm-config.yaml
+```
+```
+Your Kubernetes control-plane has initialized successfully!
+
+To start using your cluster, you need to run the following as a regular user:
+
+  mkdir -p $HOME/.kube
+  sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+  sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+You should now deploy a pod network to the cluster.
+Run "kubectl apply -f [podnetwork].yaml" with one of the options listed at:
+  https://kubernetes.io/docs/concepts/cluster-administration/addons/
+
+Then you can join any number of worker nodes by running the following on each as root:
+
+kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
+    --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
+```
+### work节点加入集群
+```
+#使用初始化生成的命令
+kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
+    --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
+```
+```
+#查看已有节点
+kubectl get nodes
+```
+![test](https://i.loli.net/2020/06/28/MF8wqoSRj3QGTAZ.jpg)
+
 ### 可能出现的错误：
 * ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
 ```
