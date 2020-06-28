@@ -22,6 +22,7 @@ yum clean all
 yum makecache 
 # 升级Linux系统
 yum -y update 
+
 ```
 ### 安装Docker
 #### 使用官方安装脚本，安装命令如下：
