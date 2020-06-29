@@ -1,5 +1,5 @@
-
 ### 配置：
+
 * 106.55.93.23 Master 2核4g VM_16_13_centos
 * 42.194.178.30 Work 2核4g VM_16_5_centos
 * 134.175.47.203 Test 1核2g 
@@ -363,6 +363,7 @@ kubectl describe pod hello-world
 kubectl logs hello-world
 ```
 ![4.JPG](https://i.loli.net/2020/06/29/AQrLa3MuKeg1W8y.jpg)
+
 ```
 # 删除pod
 kubectl delete pod hello-world
@@ -380,7 +381,11 @@ kubeadm-init.yaml和kube-flannel.yml中的network端口没对应上，修改kube
 ```
 * ###### node xxx not found
 ```
-
+可能原因：
+1.docker版本和k8s版本不匹配，降低docker版本
+2.ssh xxx 验证是否免密登录，如果不能免密登录，生成master密钥，配置xxx authorized_keys
+3.ip 设置为外网ip，修改为内网ip
+4.
 ```
 ### 重新初始化k8s
 #### 删除文件
