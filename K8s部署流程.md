@@ -349,6 +349,18 @@ spec:
 EOF
 ```
 ```
+apiVersion: 声明K8s的API版本
+kind: 声明API对象的类型，这里是Pod
+metadata:设置Pod的元数据
+  name: hello-world 指定Pod的名称Pod名称必粗在Namespace内唯一
+spec:配置Pod的具体规格
+  restartPolicy: 重启策略
+  containers:容器规格，数组形式，每一项定义一个容器
+  - name:指定容器的名称，在Pod的定义中唯一
+    image:设置容器镜像
+    command:设置容器的启动命令
+```
+```
 # 通过定义文件创建Hellow World Pod
 kubectl create -f hello-world-pod.yaml
 ```
@@ -473,7 +485,9 @@ kubeadm-init.yaml和kube-flannel.yml中的network端口没对应上，修改kube
 2.ssh xxx 验证是否免密登录，如果不能免密登录，生成master密钥，配置xxx authorized_keys
 3.ip 设置为外网ip，修改为内网ip
 4.
+
 ```
+* ###### 初次部署比较困难，重装系统好几次才弄好，有其他错谷歌
 ### 重新初始化k8s
 #### 删除文件
 ```
