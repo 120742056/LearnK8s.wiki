@@ -1,4 +1,4 @@
-![](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
+
 ### 配置：
 * 106.55.93.23 Master 2核4g VM_16_13_centos
 * 42.194.178.30 Work 2核4g VM_16_5_centos
@@ -319,8 +319,7 @@ kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/2140ac876ef134
 kubectl get pod -A     
 # 正常示例如下
 ```
-
-![4.JPG](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
+![123](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
 3. ###### work节点加入集群
 ```
 #使用初始化生成的命令
@@ -334,10 +333,54 @@ kubectl get nodes
 ```
 
 ![3.JPG](https://i.loli.net/2020/06/28/r35qSKVlvjDHUiY.jpg)
+### 运行简单的Pod
+```
+tee hello-world-pod.yaml<<-'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hello-world
+spec:
+  restartPolicy: OnFailure
+  containers:
+  - name: hello
+    image: "ubuntu"
+    command: ["/bin/echo","hello”,”world"]
+EOF
+```
+```
+# 通过定义文件创建Hellow World Pod
+kubectl create -f hello-world-pod.yaml
+```
+```
+# 差看pod是否正常
+kubectl get pod hello-world
+# 查看pod状态
+kubectl describe pod hello-world
+```
+```
+# 查看pod输出
+kubectl logs hello-world
+```
+![4.JPG](https://i.loli.net/2020/06/29/AQrLa3MuKeg1W8y.jpg)
+```
+# 删除pod
+kubectl delete pod hello-world
+# 删除所有pod
+kubectl delete pod --all
+```
 ### 可能出现的错误：
 * ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
 ```
 systemctl start docker
+```
+* ###### kube-flannel-ds-amd64-j6vg9      0/1     CrashLoopBackOff
+```
+kubeadm-init.yaml和kube-flannel.yml中的network端口没对应上，修改kubeadm-init.yaml，重新初始化k8s
+```
+* ###### node xxx not found
+```
+
 ```
 ### 重新初始化k8s
 #### 删除文件
