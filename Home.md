@@ -1,8 +1,8 @@
 ### 配置：
 
-* 106.55.93.23 Master 2核4g VM_16_13_centos
-* 42.194.178.30 Work 2核4g VM_16_5_centos
-* 134.175.47.203 Test 1核2g 
+* 106.55.93.23  2核4g VM_16_13_centos 作为搭建worker的机器
+* 42.194.178.30  2核4g VM_16_5_centos 作为搭建Master的机器
+* 134.175.47.203  1核2g  VM_0_4_centos 作为搭建Dashboard的机器
 ## 前期准备
 1. ###### 修改host配置（master节点和worker节点执行本部分操作）
 ```
@@ -322,7 +322,7 @@ kubectl get pod -A
 ![123](https://i.loli.net/2020/06/28/ARkZXOIynruGxqD.jpg)
 3. ###### work节点加入集群
 ```
-#使用初始化生成的命令
+# 使用初始化生成的命令
 kubeadm join 172.16.16.5:6443 --token abcdef.0123456789abcdef \
     --discovery-token-ca-cert-hash sha256:36d26634c34a597784ce69b20f2ae9ed15a960e1db46e53465de0bf9aa494895 
 ```
@@ -353,7 +353,7 @@ EOF
 kubectl create -f hello-world-pod.yaml
 ```
 ```
-# 差看pod是否正常
+# 查看pod是否正常
 kubectl get pod hello-world
 # 查看pod状态
 kubectl describe pod hello-world
@@ -370,6 +370,93 @@ kubectl delete pod hello-world
 # 删除所有pod
 kubectl delete pod --all
 ```
+### Dashboard搭建
+1. #### 部署kubectl（如果在master机器搭建Dashboard，可跳过）
+```
+# 修改yum源
+cat <<EOF > /etc/yum.repos.d/kubernetes.repo
+[kubernetes]
+name=Kubernetes
+baseurl=https://mirrors.aliyun.com/kubernetes/yum/repos/kubernetes-el7-x86_64/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://mirrors.aliyun.com/kubernetes/yum/doc/yum-key.gpg https://mirrors.aliyun.com/kubernetes/yum/doc/rpm-package-key.gpg
+EOF
+# 更新缓存
+yum clean all
+yum -y makecache
+# 安装kubectl 安装版本与集群版本保持一致
+yum install -y kubectl-1.16.4
+# 命令补全
+yum -y install bash-completion
+source /etc/profile.d/bash_completion.sh
+# 拷贝admin.conf
+mkdir -p /etc/kubernetes
+scp 42.194.178.30:/etc/kubernetes/admin.conf /etc/kubernetes/
+echo "export KUBECONFIG=/etc/kubernetes/admin.conf" >> ~/.bash_profile
+source .bash_profile 
+# 加载环境变量
+echo "source <(kubectl completion bash)" >> ~/.bash_profile
+source .bash_profile 
+
+```
+```
+# 测试kubectl
+kubectl get nodes 
+kubectl get cs
+kubectl get po -o wide -n kube-system 
+
+```
+2. #### Dashboard搭建
+```
+# 如果下载失败，手动翻墙下载，上传到服务器
+wget https://raw.githubusercontent.com/kubernetes/dashboard/v2.0.0-beta8/aio/deploy/recommended.yaml
+# 配置yaml，修改为阿里源，开放端口30001，添加管理员账号
+sed -i 's/kubernetesui/registry.cn-hangzhou.aliyuncs.com\/loong576/g' recommended.yaml 
+sed -i '/targetPort: 8443/a\ \ \ \ \ \ nodePort: 30001\n\ \ type: NodePort' recommended.yaml
+cat >> recommended.yaml << EOF
+---
+# ------------------- dashboard-admin ------------------- #
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dashboard-admin
+  namespace: kubernetes-dashboard
+
+---
+apiVersion: rbac.authorization.k8s.io/v1beta1
+kind: ClusterRoleBinding
+metadata:
+  name: dashboard-admin
+subjects:
+- kind: ServiceAccount
+  name: dashboard-admin
+  namespace: kubernetes-dashboard
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+EOF
+```
+```
+# 部署Dashboard
+kubectl apply -f recommended.yaml
+```
+```
+# 状态查看
+kubectl get all -n kubernetes-dashboard 
+# 获取token，用于登录
+kubectl describe secrets -n kubernetes-dashboard dashboard-admin
+```
+
+###### 浏览器访问 https://42.194.178.30:30001/#/login  (将ip改为自己master服务器ip)
+* ###### 高级->接受风险并访问（火狐浏览器）
+![8.JPG](https://i.loli.net/2020/06/29/9WagblRofkV8TSe.jpg)
+* ###### 输入 token
+![7.JPG](https://i.loli.net/2020/06/29/7S361G9HJLIc5rY.jpg)
+* ###### 查看 pod
+![5.JPG](https://i.loli.net/2020/06/29/dPYsmelfht3Qwg4.jpg)
 ### 可能出现的错误：
 * ###### failed to pull image "registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.18.0": output: Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
 ```
