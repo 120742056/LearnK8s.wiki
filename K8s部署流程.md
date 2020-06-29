@@ -96,7 +96,7 @@ EOF
 #更新缓存
 yum clean all && yum -y makecache
 ```
-6. ###### 免密登录（master节点节点执行本部分操作）
+6. ###### 免密登录（master节点执行本部分操作）
 ```
 # master机器
 ssh-keygen -t rsa
