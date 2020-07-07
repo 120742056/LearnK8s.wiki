@@ -124,7 +124,8 @@ yum -y install bash-completion
 source /etc/profile.d/bash_completion.sh
 tee /etc/docker/daemon.json <<-'EOF'
 {
-  "exec-opts": ["native.cgroupdriver=systemd"]
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "registry-mirrors": ["https://m9r2r2uj.mirror.aliyuncs.com"]
 }
 EOF
 systemctl daemon-reload
