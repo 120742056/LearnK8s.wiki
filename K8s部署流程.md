@@ -1,4 +1,3 @@
-![3.JPG](http://134.175.47.203/third/images/gitimg/10.JPG)
 ### 配置：
 
 * 106.55.93.23  2核4g VM_16_13_centos 作为搭建worker的机器
