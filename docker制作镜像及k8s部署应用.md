@@ -68,6 +68,7 @@ docker run --name basic-centos -it --network host centos:7
         <Context path="" docBase="/usr/local/tomcat9/webapps/" debug= "0" reloadable="true" crossContext="true"></Context>
       </Host>
 ```
+```
 # 启动Tomcat
 # 浏览器访问 http://42.194.178.30:8080/ROOT/（42.194.178.30为宿主机ip）
 # 如果正常访问，继续如下步骤，不能访问，检查启动容器时是否添加了--network host
@@ -75,3 +76,4 @@ docker run --name basic-centos -it --network host centos:7
 exit
 # 制作镜像并提交到远程仓库
 # k8s pod文件编写:
+```
