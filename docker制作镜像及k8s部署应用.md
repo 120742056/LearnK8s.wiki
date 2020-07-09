@@ -1,10 +1,10 @@
 
 ##### 一些基础镜像
-1. ##### python-webapp(flask框架webapp)(在线预览地址 http://42.194.178.30:30123/)
+1. ##### python-webapp(centos:7镜像上部署flask框架webapp)(在线预览地址 http://42.194.178.30:30123/)
 ```
 sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/python-webapp:1
 ```
-2. ##### basic-centos(yum/阿里源 vi/tab为4空格)
+2. ##### basic-centos(centos:7镜像上修改yum源为阿里源 修改vi中tab为4空格)
 ```
 sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/basic-centos:1
 ```
