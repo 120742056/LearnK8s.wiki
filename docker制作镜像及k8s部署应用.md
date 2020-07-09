@@ -1,3 +1,21 @@
+
+##### 一些基础镜像
+1. ##### python-webapp(flask框架webapp)(在线预览地址 http://42.194.178.30:30123/)
+```
+sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/python-webapp:1
+```
+2. ##### basic-centos(yum/阿里源 vi/tab为4空格)
+```
+sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/basic-centos:1
+```
+3. ##### basic-java(basic-centos镜像上安装了java18)
+```
+sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/basic-java:1
+```
+4. ##### java-webapp(basic-java镜像上安装了tomcat9 tomcat base路径为webapp)(在线预览地址 http://42.194.178.30:30003/ROOT)
+```
+sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/java-webapp:1
+```
 ```
 # 交互式运行容器，镜像为centos:7
 docker run --name basic-centos -it --network host centos:7
