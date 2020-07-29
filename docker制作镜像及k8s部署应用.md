@@ -1,6 +1,6 @@
 
 ##### 一些基础镜像
-1. ##### python-webapp(centos:7镜像上部署flask框架webapp)(在线预览地址 http://42.194.178.30:30123/)
+1. ##### python-webapp(centos:7镜像上部署flask框架webapp)(http://42.194.178.30:30123/)
 ```
 sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/python-webapp:1
 ```
@@ -12,7 +12,7 @@ sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/basic-centos:1
 ```
 sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/basic-java:1
 ```
-4. ##### java-webapp(basic-java镜像上安装了tomcat9 tomcat base路径为webapp)(在线预览地址 http://42.194.178.30:30003/ROOT)
+4. ##### java-webapp(basic-java镜像上安装了tomcat9 tomcat base路径为webapp)(http://42.194.178.30:30003/ROOT)
 ```
 sudo docker pull registry.cn-hangzhou.aliyuncs.com/dengyunjie/java-webapp:1
 ```
