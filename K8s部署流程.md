@@ -505,3 +505,7 @@ rm -rf /var/lib/etcd/*
 ```
 kubeadm reset
 ```
+#### 初始化后查看加入节点命令：
+```
+kubeadm token create --print-join-command
+```
