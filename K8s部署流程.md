@@ -47,6 +47,11 @@ yum -y update
 ```
 ```
 # ubuntu
+# 备份配置文件
+cp /etc/apt/sources.list /etc/apt/sources.list.bat
+# 获取版本代号
+lsb=$(lsb_release -c| awk '{print $2}')
+# 修改配置文件
 cat>test<<EOF
 deb http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
@@ -59,6 +64,13 @@ deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-backports main restricted univers
 deb http://mirrors.aliyun.com/ubuntu/ $lsb-proposed main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-proposed main restricted universe multiverse
 EOF
+
+# 更新软件列表
+sudo apt-get update
+
+# 更新软件包
+
+sudo apt-get upgrade
 ```
 3. ###### 禁用swap（master节点和worker节点执行本部分操作）
 ```
