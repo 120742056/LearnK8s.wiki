@@ -52,7 +52,7 @@ cp /etc/apt/sources.list /etc/apt/sources.list.bat
 # 获取版本代号
 lsb=$(lsb_release -c| awk '{print $2}')
 # 修改配置文件
-cat>test<<EOF
+cat>/etc/apt/sources.list<<EOF
 deb http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
 deb-src http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
 deb http://mirrors.aliyun.com/ubuntu/ $lsb-security main restricted universe multiverse
