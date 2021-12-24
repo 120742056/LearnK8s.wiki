@@ -45,6 +45,21 @@ yum makecache
 yum -y update 
 
 ```
+```
+# ubuntu
+cat>test<<EOF
+deb http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ $lsb main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ $lsb-security main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-security main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ $lsb-updates main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-updates main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ $lsb-backports main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-backports main restricted universe multiverse
+deb http://mirrors.aliyun.com/ubuntu/ $lsb-proposed main restricted universe multiverse
+deb-src http://mirrors.aliyun.com/ubuntu/ $lsb-proposed main restricted universe multiverse
+EOF
+```
 3. ###### 禁用swap（master节点和worker节点执行本部分操作）
 ```
 swapoff -a
