@@ -45,8 +45,18 @@ spec:
     - --tls-private-key-file=/etc/kubernetes/pki/apiserver.key
     image: registry.cn-hangzhou.aliyuncs.com/google_containers/kube-apiserver:v1.16.0
 ```
-you can find the file by 'find / -name kube-apiserver.yaml',then restart the apiserver:
+_you can find the file by 'find / -name kube-apiserver.yaml',then restart the apiserver:_
 ```
 export apiserver_pods=$(kubectl get pods --selector=component=kube-apiserver -n kube-system --output=jsonpath={.items..metadata.name})
 kubectl delete pod $apiserver_pods -n kube-system
+```
+## error in kubernetes-dashboard:
+_1.cant create by recommended.yaml_
+```
+change the api version from v1beta1 to v1
+```
+_2 no cpu and mem in kubernetes-dashboard_
+_check the Metrics:_
+```
+kubectl top pods
 ```
