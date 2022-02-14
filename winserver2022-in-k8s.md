@@ -8,3 +8,5 @@ Get-NetFirewallProfile
 ```
 $remoteusercredentials = Get-Credential
 ```
+
+## use pause:3.6 instead of 1.4.1
