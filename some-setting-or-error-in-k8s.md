@@ -113,4 +113,6 @@ sudo chmod 755 /etc/sysconfig/modules/ipvs.modules && bash /etc/sysconfig/module
 
 ```
 _3 restart kube-proxy_
+```
 kubectl get pod -n kube-system | grep kube-proxy |awk '{system("kubectl delete pod "$1" -n kube-system")}'
+```
