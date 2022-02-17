@@ -60,3 +60,57 @@ _check the Metrics:_
 ```
 kubectl top pods
 ```
+## cant ping to ClusterIp or ServiceName
+_1.kubectl get cm kube-proxy -n kube-system -o yaml_
+```
+...
+iptables:
+  masqueradeAll: false
+  masqueradeBit: 14
+  minSyncPeriod: 0s
+  syncPeriod: 30s
+ipvs:
+  excludeCIDRs: null
+  minSyncPeriod: 0s
+  scheduler: ""
+  syncPeriod: 30s
+kind: KubeProxyConfiguration
+metricsBindAddress: 127.0.0.1:10249
+mode: ""
+...
+
+```
+_2 kubectl edit cm kube-proxy -n kube-system_
+_(change mode to ipvs)_
+```
+...
+iptables:
+  masqueradeAll: false
+  masqueradeBit: 14
+  minSyncPeriod: 0s
+  syncPeriod: 30s
+ipvs:
+  excludeCIDRs: null
+  minSyncPeriod: 0s
+  scheduler: ""
+  syncPeriod: 30s
+kind: KubeProxyConfiguration
+metricsBindAddress: 127.0.0.1:10249
+mode: "ipvs"
+...
+```
+_3 set ipvs_
+```
+cat > /etc/sysconfig/modules/ipvs.modules <<EOF
+ #!/bin/bash 
+ modprobe -- ip_vs 
+ modprobe -- ip_vs_rr 
+ modprobe -- ip_vs_wrr 
+ modprobe -- ip_vs_sh 
+ modprobe -- nf_conntrack_ipv4 
+EOF
+sudo chmod 755 /etc/sysconfig/modules/ipvs.modules && bash /etc/sysconfig/modules/ipvs.modules && lsmod | grep -e ip_vs -e nf_conntrack_ipv4
+
+```
+_3 restart kube-proxy_
+kubectl get pod -n kube-system | grep kube-proxy |awk '{system("kubectl delete pod "$1" -n kube-system")}'
