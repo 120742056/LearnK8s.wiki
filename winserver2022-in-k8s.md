@@ -29,3 +29,8 @@ PS C:\Users\Administrator> Set-ADServiceAccount TestApp -PrincipalsAllowedToRetr
 PS C:\Users\Administrator> Test-ADServiceAccount TestApp
 True
 ```
+
+### Unable to connect to the server: dial tcp [::1]:8080: connectex: No connection could be made because the target machine actively refused it.
+```
+echo $KUBECONFIG
+```
