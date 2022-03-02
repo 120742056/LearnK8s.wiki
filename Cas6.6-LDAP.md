@@ -211,3 +211,19 @@ https://github.com/apereo/cas-overlay-template
 ```
 https://www.selinux.tech/architecture/cas/cas-ldap
 ```
+
+### cas 添加认证属性
+配置cas:（配置文件：/etc/cas/conf/cas.properties)
+```
+cas.authn.ldap[0].principalAttributeList=cn,uid,mail,mobile
+cas.authn.attribute-repository.core.default-attributes-to-release=cn,uid,mail,mobile
+```
+#### 配置cas服务
+json文件：（services目录：/etc/cas/services/)
+```
+  "attributeReleasePolicy" : {
+    "@class" : "org.apereo.cas.services.ReturnAllAttributeReleasePolicy"
+  }
+```
+
+https://apereo.github.io/cas/6.4.x/integration/Attribute-Release-Caching.html
