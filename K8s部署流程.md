@@ -557,3 +557,10 @@ kubeadm reset
 ```
 kubeadm token create --print-join-command
 ```
+
+#### 关于代理：
+ docker 代理设置其实本质上有两种 proxy，一种是针对 docker 应用本身的 proxy，一种是针对 docker 容器的 proxy。我讲它们分别称之为 docker proxy 和 container proxy。
+
+container proxy 的用途比较广泛，常见的比如 ignite 在编译的时候会跑一个 docker，并且在 docker 中下载各种 tar 包，而这些 tar 包通常放在 github 或者一些不存在的网站上。
+
+设置container代理
