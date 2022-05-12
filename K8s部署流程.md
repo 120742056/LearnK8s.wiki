@@ -518,6 +518,27 @@ kubeadm-init.yaml和kube-flannel.yml中的network端口没对应上，修改kube
 4.
 
 ```
+* ##### 从节点puase镜像无法pull
+```
+if grep "SystemdCgroup = true"  /etc/containerd/config.toml &> /dev/nul; then  
+  driver=systemd
+else
+  driver=cgroupfs
+fi
+echo "driver is ${driver}"
+
+检查driver是否为cgroupfs，
+
+如果为systemd 
+rm /etc/containerd/config.toml
+systemctl restart containerd
+
+如果为cgroupfs
+disabled_plugins = ["cri"]
+
+在 /etc/containerd/config.toml 中注释该行，然后运行systemctl restart containerd对我有用。
+
+```
 * ###### 初次部署比较困难，重装系统好几次才弄好，有其他错谷歌
 ### 重新初始化k8s
 #### 删除文件
