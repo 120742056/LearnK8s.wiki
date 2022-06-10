@@ -116,3 +116,13 @@ _3 restart kube-proxy_
 ```
 kubectl get pod -n kube-system | grep kube-proxy |awk '{system("kubectl delete pod "$1" -n kube-system")}'
 ```
+
+### check-etcd checking that the etcd cluster is healthy fail
+```
+for node_name in `kubectl get nodes|grep Ready|awk '{print $1}'`; 
+do
+echo $node_name;
+ssh root@$node_name "cat $KUBECONFIG">ck
+diff $KUBECONFIG ck
+done
+```
