@@ -126,3 +126,19 @@ ssh root@$node_name "cat $KUBECONFIG">ck
 diff $KUBECONFIG ck
 done
 ```
+
+#### 查看etcd前置
+
+```
+export ETCDCTL_API=3
+
+alias etcdctl='etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key'
+```
+查看状态
+```
+etcdctl --write-out=table endpoint status
+```
+恢复
+```
+etcdctl --endpoints="https://127.0.0.1:2379/"  --cert="/etc/kubernetes/pki/etcd/server.crt"  --key="/etc/kubernetes/pki/etcd/server.key"  --cacert="/etc/kubernetes/pki/etcd/ca.crt"   snapshot restore ./backups/etcd-snapshot-2022-12-17_00\:00\:02_CST.db
+```
