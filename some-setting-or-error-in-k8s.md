@@ -127,15 +127,17 @@ diff $KUBECONFIG ck
 done
 ```
 
-#### 查看etcd前置
+#### tcdserver: mvcc: database space exceeded
 
+前置命令
 ```
 export ETCDCTL_API=3
 
 alias etcdctl='etcdctl --endpoints=https://127.0.0.1:2379 --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key'
 ```
-查看状态
+查看状态（默认存储2G)
 ```
+etcdctl alarm list
 etcdctl --write-out=table endpoint status
 ```
 恢复
