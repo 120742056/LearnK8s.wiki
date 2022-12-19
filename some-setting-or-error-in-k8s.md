@@ -153,6 +153,10 @@ https://blog.csdn.net/xgw1010/article/details/115086051
 
 k8s etcd存储不足解决
 
+官方文档，该命令可能超时：
+https://etcd.io/docs/v3.4/op-guide/maintenance/#space-quota
+
+增加超时参数
 https://github.com/kubernetes/kops/issues/4005
 
 etcd 恢复流程
