@@ -142,3 +142,9 @@ etcdctl --write-out=table endpoint status
 ```
 etcdctl --endpoints="https://127.0.0.1:2379/"  --cert="/etc/kubernetes/pki/etcd/server.crt"  --key="/etc/kubernetes/pki/etcd/server.key"  --cacert="/etc/kubernetes/pki/etcd/ca.crt"   snapshot restore ./backups/etcd-snapshot-2022-12-17_00\:00\:02_CST.db
 ```
+
+### etcd无法启动
+
+主节点删除，etcd未删除
+
+https://blog.csdn.net/xgw1010/article/details/115086051
