@@ -150,3 +150,7 @@ etcdctl --endpoints="https://127.0.0.1:2379/"  --cert="/etc/kubernetes/pki/etcd/
 主节点删除，etcd未删除
 
 https://blog.csdn.net/xgw1010/article/details/115086051
+
+etcd 恢复流程
+
+https://www.cnblogs.com/framework-bk/articles/16563066.html
