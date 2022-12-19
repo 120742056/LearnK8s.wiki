@@ -151,6 +151,10 @@ etcdctl --endpoints="https://127.0.0.1:2379/"  --cert="/etc/kubernetes/pki/etcd/
 
 https://blog.csdn.net/xgw1010/article/details/115086051
 
+k8s etcd存储不足解决
+
+https://github.com/kubernetes/kops/issues/4005
+
 etcd 恢复流程
 
 https://www.cnblogs.com/framework-bk/articles/16563066.html
