@@ -162,3 +162,32 @@ https://github.com/kubernetes/kops/issues/4005
 etcd 恢复流程
 
 https://www.cnblogs.com/framework-bk/articles/16563066.html
+
+
+### etcd 恢复流程（自测可用）
+
+1.移动manifests文件夹（避免apiserver重新启动）
+
+```
+cd /etc/kubernetes/
+mv manifests manifests.bak
+```
+关闭etcd和apiserver容器
+```
+docker ps|grep etcd
+docker ps|grep apiserver
+docker stop xxx
+```
+查看etcd和apiserver都关闭
+```
+docker ps|grep k8s_
+```
+通过备份还原etcd
+```
+cd /var/lib/etcd/
+etcdctl snapshot restore ./../etcd.bak/backups/etcd-snapshot-2022-12-15_18\:00\:02_CST.db
+```
+将manifests.bak恢复为manifests，重启kubelet
+```
+mv manifests.bak manifests
+service kubelet restart
