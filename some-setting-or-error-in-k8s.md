@@ -191,3 +191,6 @@ etcdctl snapshot restore ./../etcd.bak/backups/etcd-snapshot-2022-12-15_18\:00\:
 ```
 mv manifests.bak manifests
 service kubelet restart
+
+driver name rook-ceph.rbd.csi.ceph.com not found in the list of registered CSI drivers
+https://www.cnblogs.com/lswweb/p/13860186.html
